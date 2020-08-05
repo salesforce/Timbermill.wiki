@@ -1,4 +1,3 @@
-# Usage
 ## @TimberLogTask
 The most simple and recommended API to create Timbermill tasks is the `@TimberLogTask` annotation.
 
