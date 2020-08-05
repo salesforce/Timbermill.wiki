@@ -1,0 +1,102 @@
+# Usage
+## @TimberLogTask
+The most simple and recommended API to create Timbermill tasks is the `@TimberLogTask` annotation.
+
+Following is an example of a simple application with each of its operations being logged to Timbermill:
+
+```java
+@TimberLogTask(name = "rest_request")
+public void restRequest(Request req){
+    Data data = getDataFromAPI(req);
+    writeDataToDB(data);
+}
+
+@TimberLogTask(name = "get_data_from_api")
+private Data getDataFromAPI(Request req) {
+   validateUser(req);
+   ...
+}
+
+@TimberLogTask(name = "validate_user")
+private void validateUser(Request req) {
+   ...
+}
+
+@TimberLogTask(name = "write_data_to_db")
+private void writeDataToDB(Data data) {
+   ...
+}
+```
+
+As long as the methods are being executed in the same thread, a parent-child relationship will be formed between an open task and all tasks being called inside of it. In the above example, _rest_request_ will be the parent of both _get_data_from_api_ and _write_data_to_db_ while _get_data_from_api_ will be the parent of _validate_user_. All tasks will have _rest_request_ as their primary task, as it is the root of this "tree".
+
+PICCCCCC
+
+Each task has a name specified by the user, a unique ID, its status, an (optional) parent ID and a primary ID.
+The status will be `ERROR` if the method threw an exception and `SUCCESS` otherwise.
+
+## TimberLoggerAdvanced
+Timbermill also support opening a task in one thread and closing it in another using the `TimberLoggerAdvanced` class.
+
+```java
+String taskId = TimberLoggerAdvanced.start("across_thread_task");
+new Thread(() -> {
+	TimberLoggerAdvanced.success(taskId);
+}).run();
+```
+
+`TimberLoggerAdvanced.start(name)` return its task ID and they user can use that to add data or close the task manually, with either `TimberLoggerAdvanced.success(id)` or `TimberLoggerAdvanced.error(id)`
+
+It's important to note that TimberLoggerAdvanced will not be a part parent-child relationship resolution on a thread, so any task opened after it will not get it as their `parentId`.
+
+## TimberLogger
+Another class used to create Timbermill tasks is `TimberLogger` but this class is **not recommended** as it's prone to error due to misuse.
+It's basically does what `@TimberLogTask`, only manually.
+If you decided to use it we suggest you use the following structure:
+
+```java
+TimberLogger.start("rest_request");
+try {
+    ...
+    TimberLogger.success();
+} catch (Throwable t) {
+    TimberLogger.error(t);
+}
+```
+This will ensure the task will be closed when exiting this block, even if an exception was thrown.
+
+## Task Properties
+Properties can be added to a Timbermill task. They can be added to both a `TimberLog/@TimberLogTask` or a `TimberLogAdvanced` task.
+
+```java
+LogParams logParams = LogParams.create().context("userId", userId).string("email", email).text("emailContent", emailContent).metric("emailsAmount", emailAmount);
+
+TimberLogger.logParams(logParams);
+
+TimberLoggerAdvanced.logParams(tasklogParams);
+```
+
+## Manual Parent ID 
+Both `TimberLog` and `TimberLogAdvanced` APIs support manually provide a specify parent ID for a task
+
+```java
+TimberLogger.start("rest_request", parentId, logParams);
+TimberLoggerAdvanced.start("rest_request", parentId, logParams);
+```
+
+If you want to specify a parent ID for `@TimberLogTask` use the following example:
+
+```java
+public void restRequest(Request req) {
+    try (TimberLogContext context = new TimberLogContext(taskId)) {
+        getDataFromAPI();
+    }
+}
+
+@TimberLogTask(name = "get_data_from_api")
+private Data getDataFromAPI(){
+    ...
+}
+```
+
+Every task directly inside the try clause will be a child of `taskId`.
