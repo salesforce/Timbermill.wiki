@@ -29,7 +29,7 @@ private void writeDataToDB(Data data) {
 
 As long as the methods are being executed in the same thread, a parent-child relationship will be formed between an open task and all tasks being called inside of it. In the above example, _rest_request_ will be the parent of both _get_data_from_api_ and _write_data_to_db_ while _get_data_from_api_ will be the parent of _validate_user_. All tasks will have _rest_request_ as their primary task, as it is the root of this "tree".
 
-PICCCCCC
+[[https://github.com/datorama/Timbermill/blob/master/example.png|alt=example]]
 
 Each task has a name specified by the user, a unique ID, its status, an (optional) parent ID and a primary ID.
 The status will be `ERROR` if the method threw an exception and `SUCCESS` otherwise.
