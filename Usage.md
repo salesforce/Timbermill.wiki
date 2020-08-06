@@ -75,6 +75,16 @@ TimberLogger.logParams(logParams);
 TimberLoggerAdvanced.logParams(tasklogParams);
 ```
 
+## Spot tasks
+Timbermill also include an API for creating Spot Task, which are tasks that are opened and closed in the same method.
+They are useful for logging events when their duration is not required.
+
+```java
+TimberLogger.spot("server_startup", logParams);
+TimberLogger.spotError("server_filaed", exception);
+``` 
+`spot` will be closed with a `SUCCESS` status and `spotError` with an `ERROR`
+
 ## Manual Parent ID 
 Both `TimberLog` and `TimberLogAdvanced` APIs support manually provide a specify parent ID for a task
 
