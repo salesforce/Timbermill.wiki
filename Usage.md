@@ -50,7 +50,7 @@ It's important to note that TimberLoggerAdvanced will not be a part parent-child
 
 ## TimberLogger
 Another class used to create Timbermill tasks is `TimberLogger` but this class is **not recommended** as it's prone to error due to misuse.
-It's basically does what `@TimberLogTask`, only manually.
+It's basically does what `@TimberLogTask`, only manually. The only two cases you might consider using it is when you don't want to set the task `STATUS` as `ERROR` when an exception is thrown from the formula or when the `name` of the Task is not a constant but a variable.
 If you decided to use it we suggest you use the following structure:
 
 ```java
