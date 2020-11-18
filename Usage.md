@@ -60,6 +60,7 @@ try {
     TimberLogger.success();
 } catch (Throwable t) {
     TimberLogger.error(t);
+    throw t;
 }
 ```
 This will ensure the task will be closed when exiting this block, even if an exception was thrown.
