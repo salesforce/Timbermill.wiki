@@ -87,7 +87,7 @@ TimberLogger.spotError("server_filaed", exception);
 `spot` will be closed with a `SUCCESS` status and `spotError` with an `ERROR`
 
 ## Manual Parent ID 
-Both `TimberLog` and `TimberLogAdvanced` APIs support manually provide a specify parent ID for a task
+Both `TimberLogger` and `TimberLoggerAdvanced` APIs support manually provide a specify parent ID for a task
 
 ```java
 TimberLogger.start("rest_request", parentId, logParams);
