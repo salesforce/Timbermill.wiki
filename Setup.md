@@ -9,54 +9,39 @@ Using maven as your dependency manager add the following to your `pom.xml` file
 <dependency>
     <groupId>com.datorama.oss</groupId>
     <artifactId>timbermill-client</artifactId>
-    <version>2.2.2</version>
+    <version>2.2.8</version>
 </dependency>
 ```
 
 ```xml
 <build>
-    <pluginManagement>
-            <plugin>
-                <groupId>org.codehaus.mojo</groupId>
-                <artifactId>aspectj-maven-plugin</artifactId>
-                <version>1.7</version>
-                <configuration>
-                    <showWeaveInfo>true</showWeaveInfo>
-                    <source>${java.version}</source>
-                    <target>${java.version}</target>
-                    <Xlint>ignore</Xlint>
-                    <complianceLevel>${java.version}</complianceLevel>
-                    <encoding>${project.build.sourceEncoding}</encoding>
-                    <aspectLibraries>
-                        <aspectLibrary>
-                            <groupId>com.datorama.oss</groupId>
-                            <artifactId>timbermill-client</artifactId>
-                        </aspectLibrary>
-                    </aspectLibraries>
-                </configuration>
-                <executions>
-                    <execution>
-                        <phase>process-sources</phase>
-                        <goals>
-                            <goal>compile</goal>
-                            <goal>test-compile</goal>
-                        </goals>
-                    </execution>
-                </executions>
-            </plugin>
-        </plugins>
-    </pluginManagement>
     <plugins>
         <plugin>
-            <groupId>org.codehaus.mojo</groupId>
-            <artifactId>aspectj-maven-plugin</artifactId>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-dependency-plugin</artifactId>
+            <executions>
+                <execution>
+                    <id>copy-dependencies</id>
+                    <phase>package</phase>
+                    <goals>
+                        <goal>copy-dependencies</goal>
+                    </goals>
+                    <configuration>
+                        <outputDirectory>${project.build.directory}/lib/</outputDirectory>
+                        <includeArtifactIds>aspectjweaver,spring-instrument</includeArtifactIds>
+                    </configuration>
+                </execution>
+            </executions>
         </plugin>
     </plugins>
 </build>
 ```
+## Bootstrapping client
+Add copied `aspectjweaver-VERSION.jar` and `spring-instrument-VERSION.jar` to from `target/lib/` as java agents when running your app.
+`java -javaagent:target/lib/aspectjweaver.jar -javaagent:target/lib/spring-instrument.jar -jar app.jar`  
 
 ## Bootstrapping client
-TImbermill client need to be bootstrap at the start of the application, as follows:
+Timbermill client need to be bootstrapped at the start of the application, as follows:
 
 ```java
 TimbermillServerOutputPipeBuilder timbermillServerOutputPipeBuilder = new TimbermillServerOutputPipeBuilder().timbermillServerUrl(TIMBERMILL_SERVER_URL);
